@@ -1,26 +1,31 @@
-import { Body, Controller, Get, HttpException, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthPayloadDto } from './dto/auth.dto';
 import { AuthService } from './auth.service';
-import { LoacalGuard } from './guards/local.guard';
+import { LocalGuard } from './guards/local.guard';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { RegisterDto } from './dto/register.dto';
 
 @Controller('auth')
 export class AuthController {
+  constructor(private authService: AuthService) {}
 
-    constructor(private authService: AuthService) {}
-    // Endpoint to handle user login
+  @Post('login')
+  @UseGuards(LocalGuard)
+  async login(@Body() authPayload: AuthPayloadDto) {
+    const user = await this.authService.validateUser(authPayload);
+    return user;
+  }
 
-    @Post('login')
-    @UseGuards(LoacalGuard)
-    login( @Body() authPayload: AuthPayloadDto) {
-        const user = this.authService.validateUser(authPayload);
-        return user;
-    }
+  @Get('status')
+  @UseGuards(JwtAuthGuard)
+  status(@Req() req) {
+    // req.user is populated by JwtAuthGuard
+    return { user: req.user, message: 'Authenticated user status' };
+  }
 
-    @Get('status')
-    @UseGuards(JwtAuthGuard)
-    status(@Req() req) {
-        console.log('Inside status endpoint');
-        console.log(req.user)
-    }
+  @Post('register')
+  async register(@Body() registerDto: RegisterDto) {
+    const user = await this.authService.register(registerDto);
+    return { message: 'User registered successfully', user };
+  }
 }
