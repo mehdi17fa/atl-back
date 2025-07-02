@@ -8,13 +8,26 @@ model User {
 }
 
 model Listing {
-  id          Int     @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
   title       String
-  description String
-  pricePerNight Int
+  description String   @db.Text
+  pricePerNight Decimal @db.Decimal(10, 2)
   location    String
-  owner       User    @relation(fields: [ownerId], references: [id])
+  maxGuests   Int      @default(2)
+  bedrooms    Int      @default(1)
+  bathrooms   Int      @default(1)
+  amenities   String[]
+  images      String[]
+  isActive    Boolean  @default(true)
+  
+  owner       User     @relation(fields: [ownerId], references: [id])
   ownerId     Int
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([ownerId])
+  @@index([location])
 }
 
 datasource db {
