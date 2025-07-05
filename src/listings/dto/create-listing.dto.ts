@@ -45,7 +45,7 @@ export class CreateListingDto {
   @IsArray()
   @IsString({ each: true })
   @IsOptional() // to change to required
-  images?: string[]; // Array of base64 image strings
+  images?: string[]; 
 
   @IsBoolean()
   @IsOptional()

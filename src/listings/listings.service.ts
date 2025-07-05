@@ -8,6 +8,7 @@ export class ListingsService {
   constructor(private prisma: PrismaService) {}
 
   async create(createListingDto: CreateListingDto): Promise<Listing> {
+
     // Verify that the owner exists
     const owner = await this.prisma.user.findUnique({
       where: { id: createListingDto.ownerId }
@@ -23,6 +24,13 @@ export class ListingsService {
         description: createListingDto.description,
         pricePerNight: createListingDto.pricePerNight,
         location: createListingDto.location,
+        // ADD ALL THE MISSING FIELDS HERE!
+        maxGuests: createListingDto.maxGuests || 2,
+        bedrooms: createListingDto.bedrooms || 1,
+        bathrooms: createListingDto.bathrooms || 1,
+        amenities: createListingDto.amenities || [],
+        images: createListingDto.images || [], // THIS WAS MISSING!
+        isActive: createListingDto.isActive ?? true,
         owner: {
           connect: { id: createListingDto.ownerId }
         }
