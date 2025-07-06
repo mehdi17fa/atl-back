@@ -6,7 +6,8 @@ import {
   Request,
   Get,
   Param,
-  ParseIntPipe
+  ParseIntPipe,
+  Query
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -43,14 +44,9 @@ export class ListingsController {
   }
 
   // Get all listings - public, no auth required
-  @Get()
-  findAll() {
-    return this.listingsService.findAll();
+  @Get('search')
+  searchByLocation(@Query('location') location: string, @Query() filters: any) {
+    return this.listingsService.searchByLocation(location, filters);
   }
-
-  // Get single listing - public, no auth required
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.listingsService.findOne(id);
-  }
+  
 }
