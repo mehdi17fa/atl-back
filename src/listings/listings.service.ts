@@ -186,4 +186,58 @@ export class ListingsService {
     }));
   }
 
+  async findOne(id: number): Promise<any> {
+    const listing = await this.prisma.listing.findUnique({
+      where: { id },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(`Listing with ID ${id} not found`);
+    }
+
+    return {
+      ...listing,
+      pricePerNight: listing.pricePerNight.toString(),
+      primaryImage: listing.images.length > 0 ? listing.images[0] : null,
+      totalImages: listing.images.length,
+    };
+  }
+
+  // Get listing for editing (only for owner)
+  async findOneForEdit(id: number, userId: number): Promise<any> {
+    const listing = await this.prisma.listing.findUnique({
+      where: { 
+        id,
+        ownerId: userId 
+      },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(`Listing not found or you don't have permission to edit it`);
+    }
+
+    return {
+      ...listing,
+      pricePerNight: listing.pricePerNight.toString(),
+    };
+  }
 }
